@@ -38,5 +38,6 @@ jobs:
       - name: Test exact installed wheel and sdist
         run: |
           python -c "import tkinter"
-          uv build --out-dir dist
+          python -m pip --isolated install --only-binary=:all: --require-hashes -r .ci/bootstrap.txt
+          ev build --backend declared --dist dist
           uv run --frozen python scripts/qualify.py dist

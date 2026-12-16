@@ -1,4 +1,13 @@
-# Clownfish 🐟
+<table>
+  <tr>
+    <td><img src="https://raw.githubusercontent.com/wispsy/clownfish/main/docs/assets/clownfish-avatar.png" width="75" alt="" /></td>
+    <td>
+      <h1>clownfish</h1>
+      <a href="https://pypi.org/project/clownfish/"><img src="https://img.shields.io/pypi/v/clownfish" alt="PyPI" /></a>
+      <a href="https://pypi.org/project/clownfish/"><img src="https://img.shields.io/pypi/pyversions/clownfish" alt="Supported Python versions" /></a>
+    </td>
+  </tr>
+</table>
 
 [![CI](https://github.com/wispsy/clownfish/actions/workflows/ci.yml/badge.svg)](https://github.com/wispsy/clownfish/actions/workflows/ci.yml)
 [![Python 3.14+](https://img.shields.io/badge/python-3.14+-blue.svg)](https://www.python.org/downloads/)
@@ -43,7 +52,7 @@ A lightweight, modern terminal emulator written in Python and Tkinter, featuring
 
 ---
 
-## Installation & Running
+## Quickstart
 
 Clownfish offers multiple installation channels: native macOS application bundle, Homebrew tap, PyPI package, or source.
 
