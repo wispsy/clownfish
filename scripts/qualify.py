@@ -31,6 +31,13 @@ def main():
             subprocess.run([str(python), "-I", "-c", probe], cwd=outside, check=True)
             configuration = outside / "pytest.ini"
             configuration.write_text("[pytest]\n")
+            # Use the platform shell without inheriting the runner account's setup.
+            shell_home = outside / "shell-home"
+            shell_home.mkdir()
+            (shell_home / ".zshrc").write_text("unset HISTFILE\nSAVEHIST=0\n")
+            (shell_home / ".bash_profile").write_text("unset HISTFILE\n")
+            shell = "/bin/zsh" if sys.platform == "darwin" else "/bin/bash"
+            test_env = dict(os.environ, SHELL=shell, HOME=str(shell_home), ZDOTDIR=str(shell_home))
             subprocess.run(
                 [
                     str(python),
@@ -44,6 +51,7 @@ def main():
                     "-q",
                 ],
                 cwd=outside,
+                env=test_env,
                 check=True,
             )
             subprocess.run(["uv", "pip", "check", "--python", str(python)], cwd=outside, check=True)
