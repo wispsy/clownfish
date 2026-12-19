@@ -3,14 +3,13 @@
     <td><img src="https://raw.githubusercontent.com/wispsy/clownfish/main/docs/assets/clownfish-avatar.png" width="75" alt="" /></td>
     <td>
       <h1>clownfish</h1>
-      <a href="https://pypi.org/project/clownfish/"><img src="https://img.shields.io/pypi/v/clownfish" alt="PyPI" /></a>
-      <a href="https://pypi.org/project/clownfish/"><img src="https://img.shields.io/pypi/pyversions/clownfish" alt="Supported Python versions" /></a>
+      <a href="https://github.com/wispsy/clownfish/actions/workflows/ci.yml"><img src="https://img.shields.io/badge/CI%20%F0%9F%8D%91-private-blue" alt="CI 🍑 | private" /></a>
+      <a href="https://pypi.org/project/clownfish/"><img src="https://img.shields.io/pypi/v/clownfish" alt="pypi | version" /></a>
+      <a href="#quickstart"><img src="https://img.shields.io/badge/python-3.14%2B-blue" alt="python | 3.14+" /></a>
     </td>
   </tr>
 </table>
 
-[![CI](https://github.com/wispsy/clownfish/actions/workflows/ci.yml/badge.svg)](https://github.com/wispsy/clownfish/actions/workflows/ci.yml)
-[![Python 3.14+](https://img.shields.io/badge/python-3.14+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 A lightweight, modern terminal emulator written in Python and Tkinter, featuring TrueColor rendering, full POSIX PTY bridge, mouse reporting, Unicode wide character support, device attribute queries, and shell integration.
@@ -60,10 +59,10 @@ Clownfish offers multiple installation channels: native macOS application bundle
 
 Download the latest release archive from [GitHub Releases](https://github.com/wispsy/clownfish/releases):
 
-1. Download `Clownfish-v0.7.0-macos.zip`.
+1. Download `Clownfish-v0.7.1-macos.zip`.
 2. Unzip the archive:
    ```bash
-   unzip Clownfish-v0.7.0-macos.zip
+   unzip Clownfish-v0.7.1-macos.zip
    ```
 3. Move `Clownfish.app` to `/Applications`:
    ```bash
@@ -108,6 +107,9 @@ uv tool install clownfish
 pip install clownfish
 ```
 
+In a compatible [Evok](https://github.com/wispsy/evok) project, run
+`ev add clownfish` followed by `ev install`.
+
 Run directly:
 ```bash
 clownfish
@@ -147,9 +149,9 @@ uv run ruff check .
 
 ## Documentation
 
-- [Architecture Guide](docs/architecture.md): Deep dive into screen buffer management, parser state machine, and render loop.
-- [Modern Terminal Gap Analysis](docs/modern-terminal-gap-analysis.md): Technical analysis of the fundamental features required for modern terminal emulators.
-- [Keyboard & Mouse Shortcuts](docs/shortcuts.md): Guide to shortcuts for clearing buffers, navigation, and clipboard operations.
+- [Architecture Guide](https://github.com/wispsy/clownfish/blob/main/docs/architecture.md): Deep dive into screen buffer management, parser state machine, and render loop.
+- [Modern Terminal Gap Analysis](https://github.com/wispsy/clownfish/blob/main/docs/modern-terminal-gap-analysis.md): Technical analysis of the fundamental features required for modern terminal emulators.
+- [Keyboard & Mouse Shortcuts](https://github.com/wispsy/clownfish/blob/main/docs/shortcuts.md): Guide to shortcuts for clearing buffers, navigation, and clipboard operations.
 
 ---
 

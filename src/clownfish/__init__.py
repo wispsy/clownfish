@@ -28,7 +28,7 @@ if TYPE_CHECKING:
     from clownfish.transports.pty import PTYTransport
     from clownfish.transports.ssh import SSHTransport
 
-__version__ = "0.7.0"
+__version__ = "0.7.1"
 __all__ = [
     "Cell",
     "CommandResult",
