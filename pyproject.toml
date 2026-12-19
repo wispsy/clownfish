@@ -1,6 +1,6 @@
 [project]
 name = "clownfish"
-version = "0.7.0"
+version = "0.7.1"
 description = "A modern terminal emulator written in Python and Tkinter"
 keywords = ["macos", "terminal-emulator", "tkinter"]
 readme = "README.md"
@@ -11,6 +11,12 @@ authors = [
 ]
 requires-python = ">=3.14"
 dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/wispsy/clownfish"
+Repository = "https://github.com/wispsy/clownfish"
+Issues = "https://github.com/wispsy/clownfish/issues"
+Documentation = "https://github.com/wispsy/clownfish/tree/main/docs"
 
 [project.optional-dependencies]
 syntax = [
