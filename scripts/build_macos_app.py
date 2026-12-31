@@ -31,7 +31,11 @@ def get_version() -> str:
 
 
 def generate_icns() -> Path:
-    """Generate Clownfish.icns from clownfish.png using sips and iconutil if needed."""
+    """Generate Clownfish.icns from the transparent app icon PNG if needed.
+
+    Refresh the PNG from docs/assets/clownfish-avatar.png with
+    scripts/render_macos_icon.swift when the registered mark changes.
+    """
     if ICON_ICNS.exists():
         return ICON_ICNS
 

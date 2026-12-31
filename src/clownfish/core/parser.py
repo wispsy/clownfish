@@ -8,7 +8,7 @@ import struct
 import urllib.parse
 from collections.abc import Callable
 
-from clownfish.core.models import DEFAULT_BG, DEFAULT_FG, GraphicImage, GraphicPlacement
+from clownfish.core.models import GraphicImage, GraphicPlacement
 from clownfish.core.screen import ScreenBuffer
 
 
@@ -464,7 +464,7 @@ class VT100Parser:
                 final_data = ppm_data
             else:
                 rgb_buf = bytearray()
-                br, bg, bb = DEFAULT_BG
+                br, bg, bb = self.screen.default_bg
                 for idx in range(0, expected_len, 4):
                     r, g, b, a = raw_bytes[idx : idx + 4]
                     if a == 255:
@@ -844,10 +844,10 @@ class VT100Parser:
                 if self.on_notification:
                     self.on_notification(title, msg)
         elif payload == "10;?" or payload.startswith("10;?"):
-            fg_hex = f"{DEFAULT_FG[0]:02x}{DEFAULT_FG[0]:02x}/{DEFAULT_FG[1]:02x}{DEFAULT_FG[1]:02x}/{DEFAULT_FG[2]:02x}{DEFAULT_FG[2]:02x}"
+            fg_hex = f"{self.screen.default_fg[0]:02x}{self.screen.default_fg[0]:02x}/{self.screen.default_fg[1]:02x}{self.screen.default_fg[1]:02x}/{self.screen.default_fg[2]:02x}{self.screen.default_fg[2]:02x}"
             self._send_response(f"\x1b]10;rgb:{fg_hex}\x1b\\".encode("ascii"))
         elif payload == "11;?" or payload.startswith("11;?"):
-            bg_hex = f"{DEFAULT_BG[0]:02x}{DEFAULT_BG[0]:02x}/{DEFAULT_BG[1]:02x}{DEFAULT_BG[1]:02x}/{DEFAULT_BG[2]:02x}{DEFAULT_BG[2]:02x}"
+            bg_hex = f"{self.screen.default_bg[0]:02x}{self.screen.default_bg[0]:02x}/{self.screen.default_bg[1]:02x}{self.screen.default_bg[1]:02x}/{self.screen.default_bg[2]:02x}{self.screen.default_bg[2]:02x}"
             self._send_response(f"\x1b]11;rgb:{bg_hex}\x1b\\".encode("ascii"))
         elif payload.startswith("133;"):
             parts = payload.split(";")

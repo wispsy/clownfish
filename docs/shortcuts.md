@@ -1,6 +1,6 @@
 # Clownfish Keyboard & Mouse Shortcuts
 
-This guide covers all key combinations and pointer interactions supported in Clownfish.
+This guide covers the main key combinations and pointer interactions supported in Clownfish.
 
 ---
 
@@ -11,8 +11,8 @@ This guide covers all key combinations and pointer interactions supported in Clo
 | `Cmd + T` | `Ctrl + Shift + T` | **New Tab**: Open a new terminal tab and switch to it. |
 | `Cmd + Shift + O` | `Ctrl + Shift + O` | **Connect to SSH**: Open Quick Connect dialog to start a remote SSH tab. |
 | `Cmd + W` | `Ctrl + Shift + W` | **Close**: Close active pane (or tab if single pane). |
-| `Ctrl + Tab` | `Ctrl + Tab` | **Next Tab**: Cycle forward to next tab. |
-| `Ctrl + Shift + Tab` | `Ctrl + Shift + Tab` | **Previous Tab**: Cycle backward to previous tab. |
+| `Ctrl + Tab` or `Cmd + Shift + ]` | `Ctrl + Tab` | **Next Tab**: Cycle forward to next tab. |
+| `Ctrl + Shift + Tab` or `Cmd + Shift + [` | `Ctrl + Shift + Tab` | **Previous Tab**: Cycle backward to previous tab. |
 | `Cmd + 1` .. `Cmd + 9` | `Alt + 1` .. `Alt + 9` | **Switch Tab**: Jump directly to tab N. |
 
 ---

@@ -123,3 +123,13 @@ def test_homebrew_formula_dependencies_and_virtualenv_target() -> None:
     assert 'depends_on "python-tk@3.14"' in formula_str
     assert 'libexec/"bin/python"' in formula_str
     assert "import tkinter; import clownfish" in formula_str
+
+
+def test_app_icon_is_transparent_canvas() -> None:
+    import struct
+
+    icon = (REPO_ROOT / "src" / "clownfish" / "clownfish.png").read_bytes()
+    assert icon[:8] == b"\x89PNG\r\n\x1a\n"
+    assert icon[12:16] == b"IHDR"
+    width, height, depth, color_type = struct.unpack(">IIBB", icon[16:26])
+    assert (width, height, depth, color_type) == (1024, 1024, 8, 6)

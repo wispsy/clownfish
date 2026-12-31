@@ -37,6 +37,8 @@ class ScreenBuffer:
         self.wrap_pending = False
         self.cursor_visible = True
         self.saved_cursor = (0, 0)
+        self.default_fg = DEFAULT_FG
+        self.default_bg = DEFAULT_BG
         self.current_style = Style()
         self.current_url: str | None = None
         self.scroll_top = 0
@@ -789,6 +791,7 @@ class ScreenBuffer:
                 cmd = group[0]
                 if cmd in (38, 48):
                     color = None
+                    index = None
                     if group[1] == 2:
                         # TrueColor subparams: 38:2::r:g:b or 38:2:cs:r:g:b or 38:2:r:g:b
                         if len(group) >= 6 and group[2] == 0:
@@ -798,11 +801,14 @@ class ScreenBuffer:
                     elif group[1] == 5 and len(group) >= 3:
                         # 256 indexed: 38:5:idx
                         color = self._index_to_rgb(group[2])
+                        index = group[2] if 0 <= group[2] < 16 else None
                     if color:
                         if cmd == 38:
                             self.current_style.fg = color
+                            self.current_style.fg_index = index
                         else:
                             self.current_style.bg = color
+                            self.current_style.bg_index = index
                 elif cmd == 4:
                     self.current_style.underline = (group[1] != 0)
                 i += 1
@@ -830,16 +836,22 @@ class ScreenBuffer:
                 self.current_style.reverse = False
             elif 30 <= p <= 37:
                 self.current_style.fg = self.ANSI_16[p - 30]
+                self.current_style.fg_index = p - 30
             elif p == 39:
                 self.current_style.fg = DEFAULT_FG
+                self.current_style.fg_index = -1
             elif 40 <= p <= 47:
                 self.current_style.bg = self.ANSI_16[p - 40]
+                self.current_style.bg_index = p - 40
             elif p == 49:
                 self.current_style.bg = DEFAULT_BG
+                self.current_style.bg_index = -1
             elif 90 <= p <= 97:
                 self.current_style.fg = self.ANSI_16[p - 90 + 8]
+                self.current_style.fg_index = p - 90 + 8
             elif 100 <= p <= 107:
                 self.current_style.bg = self.ANSI_16[p - 100 + 8]
+                self.current_style.bg_index = p - 100 + 8
             elif p in (38, 48):
                 # Standard semicolon-separated extended color:
                 # 38;2;r;g;b (consumes next 4) or 38;5;idx (consumes next 2)
@@ -847,15 +859,21 @@ class ScreenBuffer:
                     color = (param_groups[i + 2][0], param_groups[i + 3][0], param_groups[i + 4][0])
                     if p == 38:
                         self.current_style.fg = color
+                        self.current_style.fg_index = None
                     else:
                         self.current_style.bg = color
+                        self.current_style.bg_index = None
                     i += 4
                 elif i + 2 < len(param_groups) and param_groups[i + 1][0] == 5:
-                    color = self._index_to_rgb(param_groups[i + 2][0])
+                    idx = param_groups[i + 2][0]
+                    color = self._index_to_rgb(idx)
+                    index = idx if 0 <= idx < 16 else None
                     if p == 38:
                         self.current_style.fg = color
+                        self.current_style.fg_index = index
                     else:
                         self.current_style.bg = color
+                        self.current_style.bg_index = index
                     i += 2
             i += 1
 

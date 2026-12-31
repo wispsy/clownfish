@@ -38,7 +38,7 @@ A lightweight, modern terminal emulator written in Python and Tkinter, featuring
 - **Multi-Tab Terminal Sessions**: Manage multiple independent terminal sessions with tab switching shortcuts (`Cmd+T`, `Cmd+W`, `Cmd+1..9`, `Ctrl+Tab`).
 - **Split Panes**: Divide any tab vertically (`Cmd+D`) or horizontally (`Cmd+Shift+D`) with native resizable sash dividers.
 - **In-Buffer Search**: Interactive search bar (`Cmd+F`) across active terminal screen and scrollback history with match highlighting and cycling.
-- **User Preferences**: Native settings dialog (`Cmd+,` on macOS, `Ctrl+,` on Linux), built-in themes, window padding, a scrollbar, and persistent configuration in `~/.config/clownfish/config.json`.
+- **User Preferences**: Native settings dialog (`Cmd+,` on macOS, `Ctrl+,` on Linux), built-in themes (including Wispsy), window padding, a scrollbar, and persistent configuration in `~/.config/clownfish/config.json`.
 - **TrueColor & 256-Color Support**: Full 24-bit RGB TrueColor escaping and standard ANSI 16/256 palette support.
 - **Full Screen & Scrollback Clear**: Complete terminal reset with `Cmd+K` (macOS) or `Ctrl+Shift+K` (Linux) that flushes active screen and the configured scrollback buffer.
 - **Unicode Wide Characters & Emojis**: Character classification via East Asian Width (`unicodedata.east_asian_width`) for 2-column CJK characters and emojis with sentinel spacer cells.

@@ -70,9 +70,18 @@ class Style:
     italic: bool = False
     underline: bool = False
     reverse: bool = False
+    # -1: terminal default; None: explicit RGB; 0..15: ANSI palette entry.
+    fg_index: int | None = -1
+    bg_index: int | None = -1
+
+    def __post_init__(self) -> None:
+        if self.fg_index == -1 and self.fg != DEFAULT_FG:
+            self.fg_index = None
+        if self.bg_index == -1 and self.bg != DEFAULT_BG:
+            self.bg_index = None
 
     def copy(self) -> Style:
-        return Style(self.fg, self.bg, self.bold, self.italic, self.underline, self.reverse)
+        return dataclasses.replace(self)
 
     def is_default(self) -> bool:
         """Return True if style has default foreground, background, and no attributes."""

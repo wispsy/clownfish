@@ -25,6 +25,7 @@ class Theme:
     tab_active_bg: str = "#282830"
     tab_fg: str = "#a0a0a8"
     tab_active_fg: str = "#ffffff"
+    ansi_palette: tuple[tuple[int, int, int], ...] | None = None
 
 
 THEMES: dict[str, Theme] = {
@@ -41,6 +42,26 @@ THEMES: dict[str, Theme] = {
         tab_active_bg="#282830",
         tab_fg="#a0a0a8",
         tab_active_fg="#ffffff",
+    ),
+    "wispsy": Theme(
+        name="wispsy",
+        display_name="Wispsy",
+        default_fg=(225, 225, 225),
+        default_bg=(37, 37, 37),
+        cursor_color="#a98bde",
+        selection_color="#493d5f",
+        search_bg="#e6b18c",
+        search_fg="#252525",
+        tab_bar_bg="#1d1d1d",
+        tab_active_bg="#373737",
+        tab_fg="#a0a0a0",
+        tab_active_fg="#c4a7e7",
+        ansi_palette=(
+            (37, 37, 37), (218, 150, 153), (168, 201, 155), (230, 177, 140),
+            (156, 201, 232), (196, 167, 231), (157, 207, 202), (225, 225, 225),
+            (160, 160, 160), (240, 175, 178), (189, 220, 177), (246, 211, 163),
+            (179, 217, 245), (169, 139, 222), (185, 226, 220), (250, 250, 250),
+        ),
     ),
     "nord": Theme(
         name="nord",

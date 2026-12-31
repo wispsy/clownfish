@@ -17,7 +17,8 @@ def test_list_themes() -> None:
     assert "catppuccin_mocha" in theme_ids
     assert "monokai" in theme_ids
     assert "one_dark" in theme_ids
-    assert len(theme_pairs) == 8
+    assert "wispsy" in theme_ids
+    assert len(theme_pairs) == 9
 
 
 def test_get_theme_lookup() -> None:
@@ -53,3 +54,34 @@ def test_theme_properties_complete() -> None:
         assert theme.cursor_color.startswith("#")
         assert theme.selection_color.startswith("#")
         assert theme.tab_bar_bg.startswith("#")
+
+
+def test_wispsy_palette_preserves_truecolor_and_resets():
+    from clownfish.core.parser import VT100Parser
+    from clownfish.core.screen import ScreenBuffer
+    from clownfish.frontends.tkinter.renderer import TkCanvasRenderer
+
+    config = TerminalConfig()
+    assert apply_theme_to_config(config, "wispsy")
+    assert config.default_bg == (37, 37, 37)
+    assert config.cursor_color == "#a98bde"
+    assert len(get_theme("wispsy").ansi_palette) == 16
+    renderer = object.__new__(TkCanvasRenderer)
+    renderer.config = config
+    screen = ScreenBuffer(cols=20, rows=2)
+    screen.default_fg, screen.default_bg = config.default_fg, config.default_bg
+    responses = []
+    parser = VT100Parser(screen, write_response=responses.append)
+    parser.feed("A\x1b[31mB\x1b[38;2;205;49;49mC\x1b[38:5:4mD\x1b[39mE\x1b[7mF")
+    colors = [renderer._resolve_colors(cell.style, screen) for cell in screen.grid[0][:6]]
+    assert colors[0] == (config.default_fg, config.default_bg)
+    assert colors[1][0] == get_theme("wispsy").ansi_palette[1]
+    assert colors[2][0] == (205, 49, 49)  # truecolor equal to original ANSI red
+    assert colors[3][0] == get_theme("wispsy").ansi_palette[4]
+    assert colors[4][0] == config.default_fg
+    assert colors[5] == (config.default_bg, config.default_fg)
+    parser.feed("\x1b]10;?\x07\x1b]11;?\x07")
+    assert responses == [b"\x1b]10;rgb:e1e1/e1e1/e1e1\x1b\\", b"\x1b]11;rgb:2525/2525/2525\x1b\\"]
+    apply_theme_to_config(config, "nord")
+    assert renderer._resolve_colors(screen.grid[0][1].style, screen)[0] == screen.ANSI_16[1]
+    assert renderer._resolve_colors(screen.grid[0][2].style, screen)[0] == (205, 49, 49)

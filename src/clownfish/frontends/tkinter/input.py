@@ -51,7 +51,7 @@ def is_application_shortcut(event: tk.Event) -> bool:
             return True
         if event.keysym in ("Up", "Down", "Home", "End"):
             return True
-        if has_shift and sym == "o":
+        if has_shift and sym in ("o", "braceleft", "braceright"):
             return True
         if has_alt and sym in ("k", "l"):
             return True

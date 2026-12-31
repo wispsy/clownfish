@@ -62,6 +62,8 @@ class TerminalPane(tk.Frame):
         self.session.set_event_notifier(self._on_session_event)
 
         self.screen = self.session.screen
+        self.screen.default_fg = self.config.default_fg
+        self.screen.default_bg = self.config.default_bg
         self.parser = self.session.parser
         self.search_state = SearchState()
 
@@ -398,6 +400,8 @@ class TerminalPane(tk.Frame):
     def apply_config(self, config: TerminalConfig) -> None:
         """Apply updated configuration, metrics, theme colors, and scrollbar visibility."""
         self.config = config
+        self.screen.default_fg = config.default_fg
+        self.screen.default_bg = config.default_bg
         self.renderer.update_config(config)
         self.cell_w = self.renderer.cell_w
         self.cell_h = self.renderer.cell_h

@@ -7,9 +7,10 @@ import tkinter.font as tkfont
 
 from clownfish.config import TerminalConfig
 from clownfish.core.ligatures import segment_row_cells
-from clownfish.core.models import DEFAULT_BG, Selection
+from clownfish.core.models import DEFAULT_BG, DEFAULT_FG, Selection, Style
 from clownfish.core.screen import ScreenBuffer
 from clownfish.core.search import SearchMatch
+from clownfish.themes import get_theme
 
 
 class TkCanvasRenderer:
@@ -207,6 +208,19 @@ class TkCanvasRenderer:
         self.canvas.tag_raise("line_item")
         self.canvas.tag_raise("cursor")
 
+    def _resolve_colors(self, style: Style, screen: ScreenBuffer):
+        palette = get_theme(self.config.theme).ansi_palette or screen.ANSI_16
+        fg, bg = style.fg, style.bg
+        if style.fg_index == -1 and fg == DEFAULT_FG:
+            fg = self.config.default_fg
+        elif style.fg_index is not None and 0 <= style.fg_index < 16:
+            fg = palette[style.fg_index]
+        if style.bg_index == -1 and bg == DEFAULT_BG:
+            bg = self.config.default_bg
+        elif style.bg_index is not None and 0 <= style.bg_index < 16:
+            bg = palette[style.bg_index]
+        return (bg, fg) if style.reverse else (fg, bg)
+
     def _render_row(self, screen: ScreenBuffer, r: int, cols: int) -> None:
         tag = f"row_{r}"
         self.canvas.delete(tag)
@@ -222,9 +236,9 @@ class TkCanvasRenderer:
 
         for seg in segments:
             st = seg.style
-            bg = st.fg if st.reverse else st.bg
+            _, bg = self._resolve_colors(st, screen)
             if bg != current_bg:
-                if current_bg is not None and current_bg != DEFAULT_BG:
+                if current_bg is not None and current_bg != self.config.default_bg:
                     self.canvas.create_rectangle(
                         self.pad_x + bg_start_col * self.cell_w,
                         y,
@@ -238,7 +252,7 @@ class TkCanvasRenderer:
                 bg_start_col = seg.start_col
             bg_end_col = seg.end_col
 
-        if current_bg is not None and current_bg != DEFAULT_BG:
+        if current_bg is not None and current_bg != self.config.default_bg:
             self.canvas.create_rectangle(
                 self.pad_x + bg_start_col * self.cell_w,
                 y,
@@ -252,7 +266,7 @@ class TkCanvasRenderer:
         # Draw text chunks and underline / hyperlink indicators
         for seg in segments:
             st = seg.style
-            fg = st.bg if st.reverse else st.fg
+            fg, _ = self._resolve_colors(st, screen)
             x1 = self.pad_x + seg.start_col * self.cell_w
             x2 = self.pad_x + seg.end_col * self.cell_w
 
