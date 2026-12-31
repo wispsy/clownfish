@@ -2,6 +2,7 @@
 name = "clownfish"
 version = "0.8.0"
 description = "A modern terminal emulator written in Python and Tkinter"
+keywords = ["macos", "terminal-emulator", "tkinter"]
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -10,6 +11,12 @@ authors = [
 ]
 requires-python = ">=3.14"
 dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/wispsy/clownfish"
+Repository = "https://github.com/wispsy/clownfish"
+Issues = "https://github.com/wispsy/clownfish/issues"
+Documentation = "https://github.com/wispsy/clownfish/tree/main/docs"
 
 [project.optional-dependencies]
 syntax = [
@@ -24,8 +31,8 @@ dev = [
 clownfish = "clownfish:main"
 
 [build-system]
-requires = ["uv_build>=0.13.6,<0.14.0"]
-build-backend = "uv_build"
+requires = ["evok-build==0.2.0"]
+build-backend = "evok_build.backend"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -35,5 +42,5 @@ pythonpath = ["src"]
 line-length = 100
 target-version = "py314"
 
-[tool.uv.build-backend]
+[tool.evok-build]
 source-exclude = ["**/.DS_Store"]
