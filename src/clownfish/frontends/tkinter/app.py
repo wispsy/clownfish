@@ -169,6 +169,8 @@ class TkTerminalApp:
             self.root.bind("<Control-Shift-o>", lambda e: self._open_ssh_dialog())
             self.root.bind("<Control-Shift-D>", lambda e: self.split_vertical())
             self.root.bind("<Control-Shift-d>", lambda e: self.split_vertical())
+            self.root.bind("<Control-Shift-Alt-D>", lambda e: self.split_horizontal())
+            self.root.bind("<Control-Shift-Alt-d>", lambda e: self.split_horizontal())
             self.root.bind("<Control-Shift-F>", lambda e: self._toggle_search())
             self.root.bind("<Control-Shift-f>", lambda e: self._toggle_search())
             self.root.bind("<Control-Shift-K>", lambda e: self._clear_screen())
@@ -282,6 +284,7 @@ class TkTerminalApp:
             pane = self.active_pane
             pane.session.clear()
             pane.selection.active = False
+            pane.canvas.delete("selection_box")
         except RuntimeError:
             pass
         return "break"
@@ -702,8 +705,8 @@ class TkTerminalApp:
     def _select_all(self) -> str:
         try:
             pane = self.active_pane
-            pane.selection.start = (0, 0)
-            pane.selection.end = (pane.cols - 1, pane.rows - 1)
+            pane.selection.start_col, pane.selection.start_row = 0, 0
+            pane.selection.end_col, pane.selection.end_row = pane.cols - 1, pane.rows - 1
             pane.selection.active = True
             pane.screen.mark_all_dirty()
         except RuntimeError:

@@ -36,6 +36,9 @@ def is_application_shortcut(event: tk.Event) -> bool:
             "k",
             "c",
             "v",
+            "a",
+            "n",
+            "plus",
             "bracketleft",
             "bracketright",
             "equal",
@@ -48,28 +51,33 @@ def is_application_shortcut(event: tk.Event) -> bool:
             return True
         if event.keysym in ("Up", "Down", "Home", "End"):
             return True
+        if has_shift and sym == "o":
+            return True
         if has_alt and sym in ("k", "l"):
             return True
 
-    if has_ctrl and sym in ("comma",):
+    if not is_mac and has_ctrl and sym in ("comma",):
         return True
 
     if has_ctrl and event.keysym in ("Tab", "ISO_Left_Tab"):
         return True
 
-    if has_alt and sym in ("bracketleft", "bracketright"):
+    if not is_mac and has_alt and sym in ("bracketleft", "bracketright"):
         return True
 
-    if has_ctrl and sym in ("equal",):
+    if not is_mac and has_ctrl and sym in ("equal", "plus", "minus", "0"):
         return True
 
-    if has_ctrl and has_shift and sym in ("t", "w", "d", "f", "k", "c", "v"):
+    if has_ctrl and has_shift and (sym in ("t", "w") or (not is_mac and sym in ("d", "f", "k", "c", "v", "a", "n", "o"))):
         return True
 
-    if not is_mac and has_ctrl and event.keysym in ("Up", "Down", "Home", "End"):
+    if not is_mac and has_ctrl and event.keysym in ("Up", "Down"):
         return True
 
-    return bool(has_alt and event.keysym in ("1", "2", "3", "4", "5", "6", "7", "8", "9"))
+    if not is_mac and has_ctrl and has_alt and sym == "l":
+        return True
+
+    return bool(not is_mac and has_alt and event.keysym in ("1", "2", "3", "4", "5", "6", "7", "8", "9"))
 
 
 class TkInputHandler:
@@ -261,10 +269,12 @@ class TkInputHandler:
 
         self.session.screen.reset_view()
 
-        if event.keysym == "Escape" and self.selection.active:
+        if self.selection.active:
+            consume_escape = event.keysym == "Escape" and not self.selection.is_empty()
             self.selection.active = False
             canvas.delete("selection_box")
-            return "break"
+            if consume_escape:
+                return "break"
 
         # Shift+PageUp / Shift+PageDown for view scroll
         if event.keysym == "Prior" and (event.state & 0x1):

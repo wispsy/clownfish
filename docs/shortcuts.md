@@ -6,7 +6,7 @@ This guide covers all key combinations and pointer interactions supported in Clo
 
 ## Tabs & Session Management
 
-| Shortcut (macOS) | Shortcut (Linux / Windows) | Action |
+| Shortcut (macOS) | Shortcut (Linux) | Action |
 | :--- | :--- | :--- |
 | `Cmd + T` | `Ctrl + Shift + T` | **New Tab**: Open a new terminal tab and switch to it. |
 | `Cmd + Shift + O` | `Ctrl + Shift + O` | **Connect to SSH**: Open Quick Connect dialog to start a remote SSH tab. |
@@ -19,7 +19,7 @@ This guide covers all key combinations and pointer interactions supported in Clo
 
 ## Split Panes
 
-| Shortcut (macOS) | Shortcut (Linux / Windows) | Action |
+| Shortcut (macOS) | Shortcut (Linux) | Action |
 | :--- | :--- | :--- |
 | `Cmd + D` | `Ctrl + Shift + D` | **Split Vertical**: Split current pane top-and-bottom. |
 | `Cmd + Shift + D` | `Ctrl + Shift + Alt + D` | **Split Horizontal**: Split current pane side-by-side. |
@@ -31,7 +31,7 @@ This guide covers all key combinations and pointer interactions supported in Clo
 
 ## In-Buffer Search
 
-| Shortcut (macOS) | Shortcut (Linux / Windows) | Action |
+| Shortcut (macOS) | Shortcut (Linux) | Action |
 | :--- | :--- | :--- |
 | `Cmd + F` | `Ctrl + Shift + F` | **Find**: Open / toggle in-buffer search overlay. |
 | `Enter` | `Enter` | Jump to next search match. |
@@ -42,26 +42,27 @@ This guide covers all key combinations and pointer interactions supported in Clo
 
 ## Screen Management & Reset
 
-| Shortcut (macOS) | Shortcut (Linux / Windows) | Action |
+| Shortcut (macOS) | Shortcut (Linux) | Action |
 | :--- | :--- | :--- |
-| `Cmd + K` | `Ctrl + Shift + K` | **Full Screen & Scrollback Clear**: Wipes visible screen and all 10,000 lines of scrollback buffer. |
+| `Cmd + K` | `Ctrl + Shift + K` | **Full Screen & Scrollback Clear**: Wipes visible screen and scrollback, then requests shell redraw in the primary buffer. |
 
 ---
 
 ## Clipboard & Selection
 
-| Shortcut (macOS) | Shortcut (Linux / Windows) | Action |
+| Shortcut (macOS) | Shortcut (Linux) | Action |
 | :--- | :--- | :--- |
 | `Cmd + C` | `Ctrl + Shift + C` | Copy current selection to system clipboard. |
 | `Cmd + V` | `Ctrl + Shift + V` | Paste system clipboard contents into shell (supports bracketed paste mode). |
 | Middle Mouse Button | Middle Mouse Button | Paste from clipboard. |
-| `Escape` | `Escape` | Cancel active text selection. |
+| `Escape` | `Escape` | Cancel a non-empty text selection; otherwise send Escape to the terminal. |
+| `Cmd + A` | `Ctrl + Shift + A` | Select all visible terminal cells. |
 
 ---
 
 ## Navigation & Scrolling
 
-| Shortcut (macOS) | Shortcut (Linux / Windows) | Action |
+| Shortcut (macOS) | Shortcut (Linux) | Action |
 | :--- | :--- | :--- |
 | `Shift + PageUp` | `Shift + PageUp` | Scroll upward half a screen. |
 | `Shift + PageDown` | `Shift + PageDown` | Scroll downward half a screen. |

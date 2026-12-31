@@ -163,12 +163,44 @@ def test_app_menu_and_actions() -> None:
             app._select_all()
             sel = app.active_pane.selection
             assert sel.active is True
-            assert sel.start == (0, 0)
-            assert sel.end == (app.active_pane.cols - 1, app.active_pane.rows - 1)
+            assert (sel.start_col, sel.start_row) == (0, 0)
+            assert (sel.end_col, sel.end_row) == (app.active_pane.cols - 1, app.active_pane.rows - 1)
 
             # Clean up
             for _, sv in app.tab_view.tabs:
                 for pane in sv.panes():
                     pane.close()
+    finally:
+        root.destroy()
+
+
+def test_clear_screen_shortcut_routes_to_active_pane():
+    import sys
+    from unittest.mock import MagicMock
+
+    from clownfish.frontends.tkinter.app import TkTerminalApp
+
+    try:
+        import tkinter as tk
+
+        root = tk.Tk()
+        root.withdraw()
+    except (ImportError, tk.TclError, RuntimeError):
+        pytest.skip("Tkinter display not available")
+
+    try:
+        transport = DummyTransport()
+        session = TerminalSession(cols=80, rows=24, transport=transport)
+        app = TkTerminalApp(root, session=session, config=TerminalConfig())
+        event = MagicMock(keysym="k", state=0x8 if sys.platform == "darwin" else 0x5, char="k")
+        binding = "<Command-k>" if sys.platform == "darwin" else "<Control-Shift-k>"
+        assert root.bind(binding)
+        assert app.input_handler.on_key_press(event, app.canvas) == ""
+        session.feed_text("clear this")
+        assert session.screen.grid[0][0].char == "c"
+        assert app._clear_screen() == "break"
+        assert all(cell.char == " " for row in session.screen.grid for cell in row)
+        assert not session.screen.scrollback
+        app.active_pane.close()
     finally:
         root.destroy()

@@ -239,7 +239,8 @@ class HeadlessTerminal:
 
         if use_sentinel:
             token = f"__CF_{uuid.uuid4().hex[:8]}__"
-            sentinel_re = re.compile(rf"{token}:(-?\d+)")
+            begin = f"{token}:BEGIN"
+            sentinel_re = re.compile(rf"^{token}:(-?\d+)$")
             deadline = time.monotonic() + timeout
 
             self.drain()
@@ -248,10 +249,16 @@ class HeadlessTerminal:
 
             start_abs_line = self.session.screen.total_lines_scrolled + self.session.screen.cursor_y
 
+            # Split the token in the echoed input so it cannot be mistaken for
+            # the real boundaries. A start marker excludes wrapped input echo;
+            # a newline before the end marker preserves output without a newline.
+            prefix, suffix = token[:5], token[5:]
+            start = f"printf '%s%s:BEGIN\\n' '{prefix}' '{suffix}'"
+            end = f"printf '\\n%s%s:%d\\n' '{prefix}' '{suffix}' $?"
             if "\n" in cmd.strip():
-                formatted_cmd = f"(\n{cmd.strip()}\n); printf \"{token}:%d\\n\" $?\n"
+                formatted_cmd = f"{start}; (\n{cmd.strip()}\n); {end}\n"
             else:
-                formatted_cmd = f"{cmd.rstrip()} ; printf \"{token}:%d\\n\" $?\n"
+                formatted_cmd = f"{start}; {cmd.rstrip()} ; {end}\n"
 
             self.send_input(formatted_cmd)
 
@@ -263,35 +270,21 @@ class HeadlessTerminal:
                 base_abs_line = self.session.screen.total_lines_scrolled - len(self.session.screen.scrollback)
                 start_idx = max(0, start_abs_line - base_abs_line)
 
+                begin_idx = None
                 sentinel_idx = None
                 for idx in range(start_idx, len(all_lines)):
-                    m = sentinel_re.search(all_lines[idx])
-                    if m and "printf" not in all_lines[idx] and ";" not in all_lines[idx]:
+                    line = all_lines[idx].rstrip()
+                    if line == begin:
+                        begin_idx = idx
+                        continue
+                    m = sentinel_re.fullmatch(line)
+                    if m and begin_idx is not None:
                         sentinel_idx = idx
                         exit_code = int(m.group(1))
                         break
 
                 if sentinel_idx is not None:
-                    cmd_lines = all_lines[start_idx:sentinel_idx]
-                    # Locate the end of the input echo (the line containing the printf sentinel command)
-                    echo_end_idx = None
-                    for i in range(len(cmd_lines) - 1, -1, -1):
-                        line_text = cmd_lines[i]
-                        if (
-                            token in line_text
-                            or "__CF_" in line_text
-                            or (":%d" in line_text and "$" in line_text)
-                            or ("printf" in line_text and "$" in line_text)
-                        ):
-                            echo_end_idx = i
-                            break
-                    if echo_end_idx is not None:
-                        output_lines = cmd_lines[echo_end_idx + 1 :]
-                    elif cmd_lines and cmd.strip() in cmd_lines[0]:
-                        output_lines = cmd_lines[1:]
-                    else:
-                        output_lines = cmd_lines
-                    matched_output = "\n".join(output_lines).strip()
+                    matched_output = "\n".join(all_lines[begin_idx + 1 : sentinel_idx]).strip()
                     break
                 time.sleep(0.02)
             else:

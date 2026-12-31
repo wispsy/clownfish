@@ -20,6 +20,7 @@ class VT100Parser:
     STATE_CSI = 2
     STATE_OSC = 3
     STATE_STRING = 4  # DCS, APC, PM, SOS
+    STATE_ESCAPE_INTERMEDIATE = 5
 
     MAX_OSC_LENGTH: int = 8192
     MAX_STRING_LENGTH: int = 8192
@@ -136,6 +137,8 @@ class VT100Parser:
                     self._handle_ground(char)
                 elif self.state == self.STATE_ESCAPE:
                     self._handle_escape(char)
+                elif self.state == self.STATE_ESCAPE_INTERMEDIATE:
+                    self._handle_escape_intermediate(char)
                 elif self.state == self.STATE_CSI:
                     self._handle_csi(char)
                 elif self.state == self.STATE_OSC:
@@ -166,7 +169,9 @@ class VT100Parser:
             self.screen.put_char(char)
 
     def _handle_escape(self, char: str):
-        if char == "[":
+        if 0x20 <= ord(char) <= 0x2f:
+            self.state = self.STATE_ESCAPE_INTERMEDIATE
+        elif char == "[":
             self.state = self.STATE_CSI
             self.params = []
             self.current_subparams = []
@@ -202,6 +207,17 @@ class VT100Parser:
             self.screen.move_cursor(0, 0)
             self.state = self.STATE_GROUND
         else:
+            self.state = self.STATE_GROUND
+
+    def _handle_escape_intermediate(self, char: str):
+        """Consume unsupported ESC intermediate sequences without rendering their finals."""
+        if char == "\x1b":
+            self.state = self.STATE_ESCAPE
+        elif char in ("\x18", "\x1a"):
+            self.state = self.STATE_GROUND
+        elif ord(char) < 0x20:
+            self._handle_ground(char)
+        elif not 0x20 <= ord(char) <= 0x2f:
             self.state = self.STATE_GROUND
 
     def _handle_string(self, char: str):

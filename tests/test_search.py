@@ -93,3 +93,20 @@ def test_search_state_navigation() -> None:
     state.clear()
     assert state.total == 0
     assert state.current_match is None
+
+
+def test_same_results_preserve_navigation():
+    from clownfish.core.parser import VT100Parser
+    from clownfish.core.screen import ScreenBuffer
+    from clownfish.core.search import SearchState, search_screen
+
+    screen = ScreenBuffer(cols=20, rows=3)
+    VT100Parser(screen).feed("one one")
+    state = SearchState()
+    state.set_results("one", search_screen(screen, "one"))
+    state.next_match()
+    assert state.current_index == 1
+    state.set_results("one", search_screen(screen, "one"))
+    assert state.current_index == 1
+    state.set_results("two", [])
+    assert state.current_index == -1

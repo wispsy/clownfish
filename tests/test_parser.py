@@ -236,3 +236,12 @@ def test_parser_osc_title_updates():
 
 
 
+
+
+def test_escape_designations_consume_final_bytes_across_chunks():
+    screen = ScreenBuffer(cols=20, rows=5)
+    parser = VT100Parser(screen)
+    for chunk in ("\x1b", "(", "Babc", "\x1b(", "B", "\x1b%", "Gd", "\x1b(\x18e"):
+        parser.feed(chunk)
+    assert "".join(cell.char for cell in screen.grid[0][:5]) == "abcde"
+    assert screen.cursor_x == 5
