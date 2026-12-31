@@ -27,11 +27,15 @@ def get_version() -> str:
         for line in f:
             if line.startswith("__version__"):
                 return line.split("=")[1].strip().strip('"').strip("'")
-    return "0.7.1"
+    return "0.8.0"
 
 
 def generate_icns() -> Path:
-    """Generate Clownfish.icns from clownfish.png using sips and iconutil if needed."""
+    """Generate Clownfish.icns from the transparent app icon PNG if needed.
+
+    Refresh the PNG from docs/assets/clownfish-avatar.png with
+    scripts/render_macos_icon.swift when the registered mark changes.
+    """
     if ICON_ICNS.exists():
         return ICON_ICNS
 

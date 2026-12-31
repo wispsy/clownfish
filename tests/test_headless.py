@@ -181,3 +181,11 @@ def test_headless_cli_reader_eof_flush_and_cleanup() -> None:
     assert code == 0
     assert "EOF_FLUSH_TEST" in stdout_buf.getvalue()
     assert closed is True
+
+
+def test_headless_sentinel_excludes_wrapped_echo_and_preserves_no_newline() -> None:
+    with HeadlessTerminal(cols=44, rows=24) as term:
+        result = term.run_command("sh -c 'exit 42'", timeout=5.0)
+        assert result.exit_code == 42 and result == ""
+        result = term.run_command("printf '%s' 'literal echo $? and printf'", timeout=5.0)
+        assert result.exit_code == 0 and result == "literal echo $? and printf"

@@ -17,10 +17,10 @@ def _get_modifier_mask(keysym: str, state: int) -> int:
         mod += 1
 
     # Alt / Option (Meta):
-    # - 0x8: standard Mod1 (Alt / Option across xterm/Kitty and X11)
+    # - 0x8: standard Mod1 (Alt on X11; Command on TkAqua)
     # - 0x10: on macOS Aqua Tk, Option is Mod2 (0x10)
     # - 0x80: Mod5 / AltGr
-    if (state & 0x8) or (state & 0x80) or (is_mac and (state & 0x10)):
+    if (is_mac and state & 0x10) or (not is_mac and state & (0x8 | 0x80)):
         mod += 2
 
     if state & 0x4:  # Control
@@ -30,7 +30,7 @@ def _get_modifier_mask(keysym: str, state: int) -> int:
     # On Linux/X11, Mod4 (0x40) is Super.
     # On macOS, 0x40 is the hardware Fn/Arrow key flag (NSEventModifierFlagFunction)
     # and must never be treated as Super.
-    if not is_mac and (state & 0x40):
+    if (is_mac and state & 0x8) or (not is_mac and state & 0x40):
         mod += 8
 
     return mod

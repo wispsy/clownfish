@@ -114,6 +114,8 @@ class SearchState:
 
     def set_results(self, query: str, matches: list[SearchMatch]) -> None:
         """Update results with a new query and list of matches."""
+        if self.query == query and self.matches == matches:
+            return
         self.query = query
         self.matches = matches
         if self.matches:

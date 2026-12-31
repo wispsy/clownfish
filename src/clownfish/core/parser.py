@@ -8,7 +8,7 @@ import struct
 import urllib.parse
 from collections.abc import Callable
 
-from clownfish.core.models import DEFAULT_BG, DEFAULT_FG, GraphicImage, GraphicPlacement
+from clownfish.core.models import GraphicImage, GraphicPlacement
 from clownfish.core.screen import ScreenBuffer
 
 
@@ -20,6 +20,7 @@ class VT100Parser:
     STATE_CSI = 2
     STATE_OSC = 3
     STATE_STRING = 4  # DCS, APC, PM, SOS
+    STATE_ESCAPE_INTERMEDIATE = 5
 
     MAX_OSC_LENGTH: int = 8192
     MAX_STRING_LENGTH: int = 8192
@@ -136,6 +137,8 @@ class VT100Parser:
                     self._handle_ground(char)
                 elif self.state == self.STATE_ESCAPE:
                     self._handle_escape(char)
+                elif self.state == self.STATE_ESCAPE_INTERMEDIATE:
+                    self._handle_escape_intermediate(char)
                 elif self.state == self.STATE_CSI:
                     self._handle_csi(char)
                 elif self.state == self.STATE_OSC:
@@ -166,7 +169,9 @@ class VT100Parser:
             self.screen.put_char(char)
 
     def _handle_escape(self, char: str):
-        if char == "[":
+        if 0x20 <= ord(char) <= 0x2f:
+            self.state = self.STATE_ESCAPE_INTERMEDIATE
+        elif char == "[":
             self.state = self.STATE_CSI
             self.params = []
             self.current_subparams = []
@@ -202,6 +207,17 @@ class VT100Parser:
             self.screen.move_cursor(0, 0)
             self.state = self.STATE_GROUND
         else:
+            self.state = self.STATE_GROUND
+
+    def _handle_escape_intermediate(self, char: str):
+        """Consume unsupported ESC intermediate sequences without rendering their finals."""
+        if char == "\x1b":
+            self.state = self.STATE_ESCAPE
+        elif char in ("\x18", "\x1a"):
+            self.state = self.STATE_GROUND
+        elif ord(char) < 0x20:
+            self._handle_ground(char)
+        elif not 0x20 <= ord(char) <= 0x2f:
             self.state = self.STATE_GROUND
 
     def _handle_string(self, char: str):
@@ -448,7 +464,7 @@ class VT100Parser:
                 final_data = ppm_data
             else:
                 rgb_buf = bytearray()
-                br, bg, bb = DEFAULT_BG
+                br, bg, bb = self.screen.default_bg
                 for idx in range(0, expected_len, 4):
                     r, g, b, a = raw_bytes[idx : idx + 4]
                     if a == 255:
@@ -828,10 +844,10 @@ class VT100Parser:
                 if self.on_notification:
                     self.on_notification(title, msg)
         elif payload == "10;?" or payload.startswith("10;?"):
-            fg_hex = f"{DEFAULT_FG[0]:02x}{DEFAULT_FG[0]:02x}/{DEFAULT_FG[1]:02x}{DEFAULT_FG[1]:02x}/{DEFAULT_FG[2]:02x}{DEFAULT_FG[2]:02x}"
+            fg_hex = f"{self.screen.default_fg[0]:02x}{self.screen.default_fg[0]:02x}/{self.screen.default_fg[1]:02x}{self.screen.default_fg[1]:02x}/{self.screen.default_fg[2]:02x}{self.screen.default_fg[2]:02x}"
             self._send_response(f"\x1b]10;rgb:{fg_hex}\x1b\\".encode("ascii"))
         elif payload == "11;?" or payload.startswith("11;?"):
-            bg_hex = f"{DEFAULT_BG[0]:02x}{DEFAULT_BG[0]:02x}/{DEFAULT_BG[1]:02x}{DEFAULT_BG[1]:02x}/{DEFAULT_BG[2]:02x}{DEFAULT_BG[2]:02x}"
+            bg_hex = f"{self.screen.default_bg[0]:02x}{self.screen.default_bg[0]:02x}/{self.screen.default_bg[1]:02x}{self.screen.default_bg[1]:02x}/{self.screen.default_bg[2]:02x}{self.screen.default_bg[2]:02x}"
             self._send_response(f"\x1b]11;rgb:{bg_hex}\x1b\\".encode("ascii"))
         elif payload.startswith("133;"):
             parts = payload.split(";")

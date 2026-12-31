@@ -32,7 +32,11 @@ class SplitView(tk.Frame):
         create_initial_pane: bool = True,
         **kwargs,
     ) -> None:
-        super().__init__(master, bg=TkCanvasRenderer.rgb_to_hex((config or TerminalConfig()).default_bg), **kwargs)
+        super().__init__(
+            master,
+            bg=TkCanvasRenderer.rgb_to_hex((config or TerminalConfig()).default_bg),
+            **kwargs,
+        )
         self.config = config or TerminalConfig()
         self.on_pane_focus = on_pane_focus
         self.on_pane_close = on_pane_close
@@ -56,8 +60,10 @@ class SplitView(tk.Frame):
         cwd: str | None = None,
         session: TerminalSession | None = None,
     ) -> TerminalPane:
+        # Keep panes owned by the SplitView; geometry managers can move sibling
+        # widgets without destroying their live sessions when a split collapses.
         return TerminalPane(
-            parent,
+            self,
             session=session,
             config=self.config,
             on_focus=self._handle_pane_focus,
@@ -70,17 +76,22 @@ class SplitView(tk.Frame):
         """Serialize the split hierarchy into a SplitNodeState."""
         from clownfish.session.persistence import PaneState, SplitNodeState
 
-        paned_windows = [c for c in self.winfo_children() if isinstance(c, tk.PanedWindow)]
-        if paned_windows:
-            root_w = paned_windows[0]
-        else:
-            panes = [c for c in self.winfo_children() if isinstance(c, TerminalPane)]
-            root_w = panes[0] if panes else None
+        root_w = self._root_widget()
 
         if root_w is None:
             return SplitNodeState(is_leaf=True, pane=PaneState(cwd=str(Path.home())))
 
         return self._dump_widget_state(root_w)
+
+    def _root_widget(self) -> tk.Widget | None:
+        return next(iter(self.pack_slaves()), None)
+
+    def _layout_parent(self, widget: tk.Widget) -> tk.Widget:
+        # Tk's immutable widget master is not the current geometry container.
+        for child in self.winfo_children():
+            if isinstance(child, tk.PanedWindow) and str(widget) in map(str, child.panes()):
+                return child
+        return self
 
     def _dump_widget_state(self, widget: tk.Widget) -> SplitNodeState:
         from clownfish.session.persistence import PaneState, SplitNodeState
@@ -105,7 +116,9 @@ class SplitView(tk.Frame):
                 ),
             )
         if isinstance(widget, tk.PanedWindow):
-            orient = "horizontal" if str(widget.cget("orient")) == str(tk.HORIZONTAL) else "vertical"
+            orient = (
+                "horizontal" if str(widget.cget("orient")) == str(tk.HORIZONTAL) else "vertical"
+            )
             child_states = []
             for child_name in widget.panes():
                 child_w = self.nametowidget(child_name)
@@ -179,7 +192,7 @@ class SplitView(tk.Frame):
 
         orient = tk.HORIZONTAL if state.orientation == "horizontal" else tk.VERTICAL
         paned = tk.PanedWindow(
-            parent,
+            self,
             orient=orient,
             sashwidth=4,
             sashrelief=tk.FLAT,
@@ -209,13 +222,25 @@ class SplitView(tk.Frame):
         """Return all active terminal panes."""
         return list(self._panes)
 
-    def split(self, target_pane: TerminalPane | None = None, orientation: str = "vertical") -> TerminalPane:
+    def apply_config(self, config: TerminalConfig) -> None:
+        """Propagate configuration update to all child panes."""
+        self.config = config
+        for p in self._panes:
+            p.apply_config(config)
+
+    def split(
+        self, target_pane: TerminalPane | None = None, orientation: str = "vertical"
+    ) -> TerminalPane:
         """Split target pane (or active pane) in two along orientation ('horizontal' or 'vertical')."""
         target = target_pane or self.active_pane or (self._panes[0] if self._panes else None)
         target_cwd = (
             target.session.cwd
             if target and getattr(target, "session", None) and target.session.cwd
-            else (self.active_pane.session.cwd if self.active_pane and getattr(self.active_pane, "session", None) else None)
+            else (
+                self.active_pane.session.cwd
+                if self.active_pane and getattr(self.active_pane, "session", None)
+                else None
+            )
         )
         if target_cwd and not os.path.isdir(target_cwd):
             target_cwd = str(Path.home())
@@ -227,7 +252,7 @@ class SplitView(tk.Frame):
             return new_pane
 
         orient = tk.HORIZONTAL if orientation == "horizontal" else tk.VERTICAL
-        parent = target.master
+        parent = self._layout_parent(target)
 
         if parent == self:
             # First split from the root SplitView frame
@@ -264,14 +289,14 @@ class SplitView(tk.Frame):
 
             # Nested split requiring a perpendicular PanedWindow
             nested_paned = tk.PanedWindow(
-                parent,
+                self,
                 orient=orient,
                 sashwidth=4,
                 sashrelief=tk.FLAT,
                 bg="#2a2a32",
                 bd=0,
             )
-            parent.add(nested_paned, after=str(target), stretch="always")
+            parent.add(nested_paned, before=str(target), stretch="always")
             parent.forget(target)
 
             nested_paned.add(target, stretch="always")
@@ -304,10 +329,10 @@ class SplitView(tk.Frame):
             return
 
         self._panes.remove(pane)
-        parent = pane.master
+        parent = self._layout_parent(pane)
 
         if isinstance(parent, tk.PanedWindow):
-            remaining = [w for w in parent.panes() if w != str(pane)]
+            remaining = [w for w in parent.panes() if str(w) != str(pane)]
             try:
                 parent.forget(pane)
             except tk.TclError:
@@ -315,23 +340,18 @@ class SplitView(tk.Frame):
             pane.close()
 
             if len(remaining) == 1:
-                # Collapse single-child PanedWindow into parent
+                # All layout widgets are siblings, so destroying the empty split
+                # never destroys the surviving pane or its session.
                 remaining_widget = self.nametowidget(remaining[0])
-                grandparent = parent.master
+                grandparent = self._layout_parent(parent)
+                parent.forget(remaining_widget)
                 if grandparent == self:
-                    try:
-                        parent.forget(remaining_widget)
-                    except tk.TclError:
-                        pass
-                    parent.destroy()
+                    parent.pack_forget()
                     remaining_widget.pack(fill=tk.BOTH, expand=True)
-                elif isinstance(grandparent, tk.PanedWindow):
-                    try:
-                        grandparent.add(remaining_widget, after=str(parent), stretch="always")
-                        grandparent.forget(parent)
-                    except tk.TclError:
-                        pass
-                    parent.destroy()
+                else:
+                    grandparent.add(remaining_widget, before=str(parent), stretch="always")
+                    grandparent.forget(parent)
+                parent.destroy()
             elif len(remaining) == 0:
                 parent.destroy()
         else:
@@ -371,8 +391,9 @@ class SplitView(tk.Frame):
 
     def equalize_splits(self) -> None:
         """Reset sash positions across PanedWindows to equal proportions."""
-        for widget in self.winfo_children():
-            self._equalize_widget(widget)
+        root = self._root_widget()
+        if root is not None:
+            self._equalize_widget(root)
 
     def _equalize_widget(self, widget: tk.Widget) -> None:
         if isinstance(widget, tk.PanedWindow):
@@ -395,5 +416,5 @@ class SplitView(tk.Frame):
                 try:
                     child = self.nametowidget(p)
                     self._equalize_widget(child)
-                except (KeyError, tk.TclError):
+                except KeyError, tk.TclError:
                     pass

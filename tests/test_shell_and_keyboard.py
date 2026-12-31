@@ -110,8 +110,13 @@ def test_kitty_keyboard_key_encoding():
     assert encode_kitty_key("BackSpace", 0x1) == b"\x1b[127;2u"
     assert encode_kitty_key("Escape", 0x1) == b"\x1b[27;2u"
 
-    # Alt/Option (state 0x8): mod = 1 + 2 = 3
-    assert encode_kitty_key("Return", 0x8) == b"\x1b[13;3u"
+    # TkAqua Option and X11 Alt use different masks; Command is Super.
+    from unittest.mock import patch
+    with patch("sys.platform", "linux"):
+        assert encode_kitty_key("Return", 0x8) == b"\x1b[13;3u"
+    with patch("sys.platform", "darwin"):
+        assert encode_kitty_key("Return", 0x10) == b"\x1b[13;3u"
+        assert encode_kitty_key("Return", 0x8) == b"\x1b[13;9u"
 
     # Control (state 0x4): mod = 1 + 4 = 5
     assert encode_kitty_key("Return", 0x4) == b"\x1b[13;5u"
@@ -129,7 +134,10 @@ def test_kitty_keyboard_key_encoding():
     # Shift+Down -> CSI 1;2B
     assert encode_kitty_key("Down", 0x1) == b"\x1b[1;2B"
     # Alt+Right -> CSI 1;3C
-    assert encode_kitty_key("Right", 0x8) == b"\x1b[1;3C"
+    with patch("sys.platform", "linux"):
+        assert encode_kitty_key("Right", 0x8) == b"\x1b[1;3C"
+    with patch("sys.platform", "darwin"):
+        assert encode_kitty_key("Right", 0x10) == b"\x1b[1;3C"
     # Ctrl+Left -> CSI 1;5D
     assert encode_kitty_key("Left", 0x4) == b"\x1b[1;5D"
     # Shift+Home -> CSI 1;2H
